@@ -21,6 +21,7 @@ addCompilerPlugin("org.scalamacros" % "paradise" % "2.1.0" cross CrossVersion.fu
 ```
 
 ``` scala
+package com.thoughtworks.deeplearningStarter
 
 import com.thoughtworks.deeplearning._
 import com.thoughtworks.deeplearning.DifferentiableDouble._
@@ -38,7 +39,8 @@ import shapeless._
 object GettingStarted extends App {
 
   implicit val optimizerFactory = new DifferentiableINDArray.OptimizerFactory {
-    override def ndArrayOptimizer(weight: DifferentiableINDArray.Layers.Weight) = {
+    override def ndArrayOptimizer(
+        weight: DifferentiableINDArray.Layers.Weight) = {
       new DifferentiableINDArray.Optimizers.L2Regularization {
         override protected def l2Regularization = 0.03
 
@@ -46,7 +48,8 @@ object GettingStarted extends App {
 
         override protected def currentLearningRate() = learningRate
 
-        override def updateNDArray(oldValue: INDArray, delta: INDArray): INDArray = {
+        override def updateNDArray(oldValue: INDArray,
+                                   delta: INDArray): INDArray = {
           learningRate *= 0.9995
           super.updateNDArray(oldValue, delta)
         }
@@ -54,8 +57,10 @@ object GettingStarted extends App {
     }
   }
 
-  def fullyConnectedThenRelu(inputSize: Int, outputSize: Int)(implicit row: From[INDArray]##T): To[INDArray]##T = {
-    val w = (Nd4j.randn(inputSize, outputSize) / math.sqrt(outputSize / 2.0)).toWeight
+  def fullyConnectedThenRelu(inputSize: Int, outputSize: Int)(
+      implicit row: From[INDArray]##T): To[INDArray]##T = {
+    val w =
+      (Nd4j.randn(inputSize, outputSize) / math.sqrt(outputSize / 2.0)).toWeight
     val b = Nd4j.zeros(outputSize).toWeight
     max((row dot w) + b, 0.0)
   }
@@ -66,7 +71,8 @@ object GettingStarted extends App {
 
   def fullyConnectedThenSigmoid(inputSize: Int, outputSize: Int)(
       implicit row: From[INDArray]##T): To[INDArray]##T = {
-    val w = (Nd4j.randn(inputSize, outputSize) / math.sqrt(outputSize)).toWeight
+    val w =
+      (Nd4j.randn(inputSize, outputSize) / math.sqrt(outputSize)).toWeight
     val b = Nd4j.zeros(outputSize).toWeight
     sigmoid.compose((row dot w) + b)
   }
@@ -86,7 +92,8 @@ object GettingStarted extends App {
     -(label * log(score * 0.9 + 0.1) + (1.0 - label) * log(1.0 - score * 0.9)).reduceSum
   }
 
-  def network(implicit pair: From[INDArray :: INDArray :: HNil]##T): To[Double]##T = {
+  def network(implicit pair: From[INDArray :: INDArray :: HNil]##T)
+    : To[Double]##T = {
     val input = pair.head
     val label = pair.tail.head
     val score: To[INDArray]##T = predictor.compose(input)
@@ -113,7 +120,8 @@ object GettingStarted extends App {
     (for {
       y <- 0 until Rows
       x <- 0 until Columns
-    } yield Seq(x.toFloat / Rows.toFloat, y.toFloat / Columns.toFloat)).toNDArray
+    } yield
+      Seq(x.toFloat / Rows.toFloat, y.toFloat / Columns.toFloat)).toNDArray
   }
 
   val labelData = (for {
