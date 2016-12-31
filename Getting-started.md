@@ -16,4 +16,6 @@ libraryDependencies += "com.thoughtworks.deeplearning" %% "differentiablecoprodu
 libraryDependencies += "com.thoughtworks.deeplearning" %% "differentiableindarray" % "latest.release"
 
 addCompilerPlugin("com.thoughtworks.implicit-dependent-type" %% "implicit-dependent-type" % "latest.release")
+
+addCompilerPlugin("org.scalamacros" % "paradise" % "2.1.0" cross CrossVersion.full)
 ```
