@@ -38,7 +38,7 @@ In the following sections, you will learn:
 
 ### The type of a neural network
 
-Like a `scala.Function`, neural networks have their own input types and output types.
+Like a `scala.Function`, a neural network has its own input types and output types.
 
 For example, the type of the neural network that accepts a N-dimensional array and returns another N-dimensional array is `(INDArray <=> INDArray)##T`.
 
@@ -46,9 +46,9 @@ For example, the type of the neural network that accepts a N-dimensional array a
 val myNeuralNetwork: (INDArray <=> INDArray)##T = ???
 ```
 
-In `A <=> B`, A is the input type, and B is the output type. For the above example, both the input type and the output type are `INDArray`.
+In `A <=> B`, A is the input type, and B is the output type. For the above example, both the input type and the output type are `INDArray`. The `##T` is a syntax to create implicit dependent types, see [implicit-dependent-type](https://github.com/ThoughtWorksInc/implicit-dependent-type) for more information.
 
-In later sections of this article, you will replace `???` to valid neural network.
+In later sections of this article, you will replace `???` to a valid neural network.
 
 ### Using a neural network as a predictor
 
@@ -90,8 +90,8 @@ implicit def optimizer: Optimizer = new LearningRate {
 
 When you create a neural network, you did not actually evaluate it.
 Instead, you create only its structure.
-Every variable in the neural network are placeholders,
-which will be replaced to actual value in the future training or prediction process.
+Variables in the neural network are placeholders,
+which will be replaced to actual values in the future training or prediction process.
 
 `From` is the placeholder type for input parameter,
 and `To` is the placeholder type for other return values.
