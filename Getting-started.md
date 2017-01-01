@@ -1,3 +1,8 @@
+## Installing DeepLearning.scala
+
+DeepLearning.scala is hosted on Maven Central repository.
+If you use [sbt](http://www.scala-sbt.org), add the following settings in your `build.sbt`:
+
 ``` sbt
 libraryDependencies += "com.thoughtworks.deeplearning" %% "differentiableany" % "latest.release"
 
@@ -20,17 +25,146 @@ addCompilerPlugin("com.thoughtworks.implicit-dependent-type" %% "implicit-depend
 addCompilerPlugin("org.scalamacros" % "paradise" % "2.1.0" cross CrossVersion.full)
 ```
 
-``` scala
-package com.thoughtworks.deeplearningStarter
+See [Scaladex](https://index.scala-lang.org/thoughtworksinc/deeplearning.scala) for settings for other build tools.
 
-import com.thoughtworks.deeplearning._
-import com.thoughtworks.deeplearning.DifferentiableDouble._
+## What is a neural network?
+
+DeepLearning.scala is a language for creating complex neural networks.
+In the following sections, you will learn:
+ * The type of a neural network
+ * Using a neural network as a predictor
+ * Creating a neural network
+ * Training a neural network
+
+### The type of a neural network
+
+Like a `scala.Function`, neural networks have their own input types and output types.
+
+For example, given a neural network that accepts a N-dimensional array and returns another N-dimensional array, the type of the neural network is `(INDArray <=> INDArray)##T`.
+
+``` scala
+val myNeuralNetwork: (INDArray <=> INDArray)##T = ???
+```
+
+The type in left-hand side of `<=>` is the input type, and the right-hand side of `<=>` is the output type. For the above example, both the input type and the output type are `INDArray`.
+
+In later sections of this article, you will replace `???` to actually code that creates your own neural network.
+
+### Using a neural network as a predictor
+
+Like a normal `scala.Function`, you can pass the input data to the neural network, and it will return some results.
+You can use the `predict` method to invoke the neural network.
+
+``` scala
+val input: INDArray = Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray
+val predictionResult: INDArray = myNeuralNetwork.predict(input)
+```
+
+### Creating a neural network
+
+Like a normal Scala function definition, a neural network definition consists with a type definition for its parameter, a type definition for its return value, and a body that contains mathematical formulas, functions calls and control flows.
+
+``` scala
+def createMyNeuralNetwork(implicit input: From[INDArray]##T): To[INDArray]##T = {
+  val initialValueOfWeight = Nd4j.randn(3, 1)
+  val weight: To[INDArray]##T = initialValueOfWeight.toWeight
+  input dot weight
+}
+```
+
+#### Weight
+
+A neural network is trainable.
+It means that some variables in the neural network will be changed automatically according to some goals. Those variables are called `weight`.
+You can create weight variables via the `toWeight` method.
+
+In order to create a weight, you must create an `Optimizer`, which contains the rule how the weight changes. See [Scaladoc](https://javadoc.io/page/com.thoughtworks.deeplearning/unidoc_2.11/latest/com/thoughtworks/deeplearning/DifferentiableINDArray$$Optimizers$.html) for a list of built-in optimizers.
+
+``` scala
+implicit def optimizer: Optimizer = new LearningRate {
+  def currentLearningRate() = 0.001
+}
+```
+
+#### `From` and `To` placeholders
+
+When you create a neural network, you did not actually evaluate it.
+Instead, you create only its structure.
+Every variable in the neural network are placeholders,
+which will be replaced to actual value in the future training or prediction process.
+
+`From` is the placeholder type for input parameter,
+and `To` is the placeholder type for other return values.
+
+`From` must be `implicit`, so that it will be automatically generated when you create the neural network. For example, you don't need to manually pass the `From` placeholder to `createMyNeuralNetwork`.
+
+``` scala
+val myNeuralNetwork: (INDArray <=> INDArray)##T = createMyNeuralNetwork
+```
+
+### Training a neural network
+
+You have learnt that weight will be changed automatically according to some goals.
+
+In DeepLearning.scala, when training a neural network, the goal is always minimizing the absolute of the return value.
+
+For example, if you call `myNeuralNetwork.train(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)` continuously,
+the neural network will try to minimize `input dot weight`.
+Soon `weight` will become an array of zeros in order to make `input dot weight` zeros,
+and `myNeuralNetwork.predict(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)` will return `Array(Array(0), Array(0)).toNDArray`.
+
+What if you expect `myNeuralNetwork.predict(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)` to return `Array(Array(1), Array(0)).toNDArray`?
+
+You can create another neural network that evaluates how far between `myNeuralNetwork`'s result and the expected result. We call the new neural network **loss function**.
+
+``` scala
+def lossFunction(implicit pair: From[INDArray :: INDArray :: HNil]##T): To[Double]##T = {
+  val input = pair.head
+  val expectedOutput = pair.tail.head
+  abs(myNeuralNetwork.compose(input) - expectedOutput).sum
+}
+```
+
+When the `lossFunction` get trained continuously, its return value will be close to zero, the `myNeuralNetwork`'s result must be close to the expected result at the same time.
+
+Note the `lossFunction` accept a [shapeless](https://github.com/milessabin/shapeless)'s `HList` as its parameter.
+The `HList` is consists with two N-dimensional arrays.
+The first array is the input data used to train the neural network, and the second array is the expected output.
+
+
+``` scala
+val input: INDArray = Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray
+val expectedOutput: INDArray = Array(Array(1), Array(0)).toNDArray
+
+for (i <- 0 until 2000) {
+  lossFunction.train(input :: expectedOutput :: HNil)
+}
+
+// The loss should close to zero
+println(s"loss: ${ lossFunction.predict(input :: expectedOutput :: HNil) }")
+
+// The prediction result should close to Array(Array(1), Array(0)).toNDArray
+println(s"result: ${ myNeuralNetwork.predict(input) }")
+```
+
+## Conclusion
+In this article, you have learnt:
+* Creating neural networks dealing with complex data structures like `Double`, `INDArray` and `HList` like ordinary programming language
+* Composing a neural networks into a larger neural network
+* Training a neural network
+* Using a neural network as a predictor
+
+The complete source code used in this articles are:
+
+``` scala
 import com.thoughtworks.deeplearning.DifferentiableHList._
+import com.thoughtworks.deeplearning.DifferentiableDouble._
 import com.thoughtworks.deeplearning.DifferentiableINDArray._
 import com.thoughtworks.deeplearning.DifferentiableAny._
+import com.thoughtworks.deeplearning.DifferentiableINDArray.Optimizers._
 import com.thoughtworks.deeplearning.Lift._
 import com.thoughtworks.deeplearning.Poly.MathFunctions._
-import com.thoughtworks.deeplearning.Poly._
+import com.thoughtworks.deeplearning.Poly.MathOps
 import org.nd4j.linalg.api.ndarray.INDArray
 import org.nd4j.linalg.factory.Nd4j
 import org.nd4s.Implicits._
@@ -38,105 +172,35 @@ import shapeless._
 
 object GettingStarted extends App {
 
-  implicit val optimizerFactory = new DifferentiableINDArray.OptimizerFactory {
-    override def ndArrayOptimizer(
-        weight: DifferentiableINDArray.Layers.Weight) = {
-      new DifferentiableINDArray.Optimizers.L2Regularization {
-        override protected def l2Regularization = 0.03
-
-        var learningRate = 0.005
-
-        override protected def currentLearningRate() = learningRate
-
-        override def updateNDArray(oldValue: INDArray,
-                                   delta: INDArray): INDArray = {
-          learningRate *= 0.9995
-          super.updateNDArray(oldValue, delta)
-        }
-      }
-    }
+  implicit def optimizer: Optimizer = new LearningRate {
+    def currentLearningRate() = 0.001
   }
 
-  def fullyConnectedThenRelu(inputSize: Int, outputSize: Int)(
-      implicit row: From[INDArray]##T): To[INDArray]##T = {
-    val w =
-      (Nd4j.randn(inputSize, outputSize) / math.sqrt(outputSize / 2.0)).toWeight
-    val b = Nd4j.zeros(outputSize).toWeight
-    max((row dot w) + b, 0.0)
+  def createMyNeuralNetwork(implicit input: From[INDArray]##T): To[INDArray]##T = {
+    val initialValueOfWeight = Nd4j.randn(3, 1)
+    val weight: To[INDArray]##T = initialValueOfWeight.toWeight
+    input dot weight
   }
 
-  def sigmoid(implicit input: From[INDArray]##T): To[INDArray]##T = {
-    1.0 / (exp(-input) + 1.0)
-  }
+  val myNeuralNetwork: (INDArray <=> INDArray)##T = createMyNeuralNetwork
 
-  def fullyConnectedThenSigmoid(inputSize: Int, outputSize: Int)(
-      implicit row: From[INDArray]##T): To[INDArray]##T = {
-    val w =
-      (Nd4j.randn(inputSize, outputSize) / math.sqrt(outputSize)).toWeight
-    val b = Nd4j.zeros(outputSize).toWeight
-    sigmoid.compose((row dot w) + b)
-  }
-
-  def hiddenLayer(implicit input: From[INDArray]##T): To[INDArray]##T = {
-    val layer0 = fullyConnectedThenRelu(2, 10).compose(input)
-    val layer1 = fullyConnectedThenRelu(10, 10).compose(layer0)
-    val layer2 = fullyConnectedThenRelu(10, 10).compose(layer1)
-    fullyConnectedThenSigmoid(10, 1).compose(layer2)
-  }
-
-  val predictor = hiddenLayer
-
-  def crossEntropy(implicit pair: From[INDArray :: INDArray :: HNil]##T): To[Double]##T = {
-    val score = pair.head
-    val label = pair.tail.head
-    -(label * log(score * 0.9 + 0.1) + (1.0 - label) * log(1.0 - score * 0.9)).reduceSum
-  }
-
-  def network(implicit pair: From[INDArray :: INDArray :: HNil]##T)
-    : To[Double]##T = {
+  def lossFunction(implicit pair: From[INDArray :: INDArray :: HNil]##T): To[Double]##T = {
     val input = pair.head
-    val label = pair.tail.head
-    val score: To[INDArray]##T = predictor.compose(input)
-    val hnilLayer: To[HNil]##T = HNil
-    crossEntropy.compose(score :: label :: hnilLayer)
+    val expectedOutput = pair.tail.head
+    abs(myNeuralNetwork.compose(input) - expectedOutput).sum
   }
 
-  val trainer = network
+  val input: INDArray = Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray
+  val expectedOutput: INDArray = Array(Array(1), Array(0)).toNDArray
 
-  val AsciiStar =
-    """000000010000000
-      |000000111000000
-      |111111111111111
-      |001111111111100
-      |000011111110000
-      |000111101111000
-      |001110000011100
-      |001000000000100""".stripMargin
-
-  val Columns = AsciiStar.lines.next().length
-  val Rows = AsciiStar.lines.length
-
-  val coordinateData: INDArray = {
-    (for {
-      y <- 0 until Rows
-      x <- 0 until Columns
-    } yield
-      Seq(x.toFloat / Rows.toFloat, y.toFloat / Columns.toFloat)).toNDArray
+  for (i <- 0 until 2000) {
+    lossFunction.train(input :: expectedOutput :: HNil)
   }
 
-  val labelData = (for {
-    line <- AsciiStar.lines
-    char <- line
-  } yield Seq(Character.digit(char, 10))).toSeq.toNDArray
+  // The loss should close to zero
+  println(s"loss: ${ lossFunction.predict(input :: expectedOutput :: HNil) }")
 
-  for (i <- 0 until 100) {
-    var loss = 0.0
-    for (j <- 0 until 100) {
-      loss = trainer.train(coordinateData :: labelData :: HNil) / Columns / Rows
-    }
-    val prediction: INDArray = predictor.predict(coordinateData)
-    println(prediction.reshape(Rows, Columns))
-    println(loss)
-  }
+  // The prediction result should close to Array(Array(1), Array(0)).toNDArray
+  println(s"result: ${ myNeuralNetwork.predict(input) }")
 }
 ```
