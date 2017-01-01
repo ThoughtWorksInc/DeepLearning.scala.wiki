@@ -40,20 +40,20 @@ In the following sections, you will learn:
 
 Like a `scala.Function`, neural networks have their own input types and output types.
 
-For example, given a neural network that accepts a N-dimensional array and returns another N-dimensional array, the type of the neural network is `(INDArray <=> INDArray)##T`.
+For example, the type of the neural network that accepts a N-dimensional array and returns another N-dimensional array is `(INDArray <=> INDArray)##T`.
 
 ``` scala
 val myNeuralNetwork: (INDArray <=> INDArray)##T = ???
 ```
 
-The type in left-hand side of `<=>` is the input type, and the right-hand side of `<=>` is the output type. For the above example, both the input type and the output type are `INDArray`.
+In `A <=> B`, A is the input type, and B is the output type. For the above example, both the input type and the output type are `INDArray`.
 
-In later sections of this article, you will replace `???` to actually code that creates your own neural network.
+In later sections of this article, you will replace `???` to valid neural network.
 
 ### Using a neural network as a predictor
 
 Like a normal `scala.Function`, you can pass the input data to the neural network, and it will return some results.
-You can use the `predict` method to invoke the neural network.
+You can use the `predict` method to invoke a neural network.
 
 ``` scala
 val input: INDArray = Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray
@@ -62,7 +62,7 @@ val predictionResult: INDArray = myNeuralNetwork.predict(input)
 
 ### Creating a neural network
 
-Like a normal Scala function definition, a neural network definition consists with a type definition for its parameter, a type definition for its return value, and a body that contains mathematical formulas, functions calls and control flows.
+Like a normal Scala function definition, a neural network definition consists of a type definition for its parameter, a type definition for its return value, and a body that contains mathematical formulas, functions calls and control flows.
 
 ``` scala
 def createMyNeuralNetwork(implicit input: From[INDArray]##T): To[INDArray]##T = {
@@ -108,7 +108,7 @@ You have learnt that weight will be changed automatically according to some goal
 
 In DeepLearning.scala, when training a neural network, the goal is always minimizing the absolute of the return value.
 
-For example, if you call `myNeuralNetwork.train(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)` continuously,
+For example, if you repeatedly call `myNeuralNetwork.train(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)`,
 the neural network will try to minimize `input dot weight`.
 Soon `weight` will become an array of zeros in order to make `input dot weight` zeros,
 and `myNeuralNetwork.predict(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)` will return `Array(Array(0), Array(0)).toNDArray`.
