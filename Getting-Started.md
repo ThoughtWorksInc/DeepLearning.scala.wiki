@@ -46,7 +46,9 @@ For example, the type of the neural network that accepts a N-dimensional array a
 val myNeuralNetwork: (INDArray <=> INDArray)##T = ???
 ```
 
-In `A <=> B`, A is the input type, and B is the output type. For the above example, both the input type and the output type are `INDArray`. `##T` is a syntactic sugar to create implicit dependent types. See [implicit-dependent-type](https://github.com/ThoughtWorksInc/implicit-dependent-type) for more information about `##`.
+In `A <=> B`, A is the input type, and B is the output type. For the above example, both the input type and the output type are `INDArray`.
+
+`##T` is a syntactic sugar to create implicit dependent types. See [implicit-dependent-type](https://github.com/ThoughtWorksInc/implicit-dependent-type) for more information about `##`.
 
 In later sections of this article, you will replace `???` to a valid neural network.
 
@@ -76,7 +78,7 @@ def createMyNeuralNetwork(implicit input: From[INDArray]##T): To[INDArray]##T = 
 
 A neural network is trainable.
 It means that some variables in the neural network will be changed automatically according to some goals. Those variables are called `weight`.
-You can create weight variables via the `toWeight` method.
+You can create weight variables via the `toWeight` method, given its initial value.
 
 In order to create a weight, you must create an `Optimizer`, which contains the rule how the weight changes. See [Scaladoc](https://javadoc.io/page/com.thoughtworks.deeplearning/unidoc_2.11/latest/com/thoughtworks/deeplearning/DifferentiableINDArray$$Optimizers$.html) for a list of built-in optimizers.
 
@@ -94,7 +96,7 @@ Variables in the neural network are placeholders,
 which will be replaced to actual values in the future training or prediction process.
 
 `From` is the placeholder type for input parameter,
-and `To` is the placeholder type for other return values.
+and `To` is the placeholder type for return values and other local variables.
 
 `From` must be `implicit`, so that it will be automatically generated when you create the neural network. For example, you don't need to manually pass the `From` placeholder to `createMyNeuralNetwork`.
 
@@ -115,7 +117,7 @@ and `myNeuralNetwork.predict(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)` w
 
 What if you expect `myNeuralNetwork.predict(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)` to return `Array(Array(1), Array(0)).toNDArray`?
 
-You can create another neural network that evaluates how far between `myNeuralNetwork`'s result and the expected result. We call the new neural network **loss function**.
+You can create another neural network that evaluates how far between `myNeuralNetwork`'s result and the expected result. The new neural network is usually called **loss function**.
 
 ``` scala
 def lossFunction(implicit pair: From[INDArray :: INDArray :: HNil]##T): To[Double]##T = {
@@ -125,10 +127,10 @@ def lossFunction(implicit pair: From[INDArray :: INDArray :: HNil]##T): To[Doubl
 }
 ```
 
-When the `lossFunction` get trained continuously, its return value will be close to zero, the `myNeuralNetwork`'s result must be close to the expected result at the same time.
+When the `lossFunction` get trained continuously, its return value will be close to zero, and the `myNeuralNetwork`'s result must be close to the expected result at the same time.
 
 Note the `lossFunction` accept a [shapeless](https://github.com/milessabin/shapeless)'s `HList` as its parameter.
-The `HList` is consists with two N-dimensional arrays.
+The `HList` consists of two N-dimensional arrays.
 The first array is the input data used to train the neural network, and the second array is the expected output.
 
 
@@ -148,6 +150,7 @@ println(s"result: ${ myNeuralNetwork.predict(input) }")
 ```
 
 ## Conclusion
+
 In this article, you have learnt:
 * Creating neural networks dealing with complex data structures like `Double`, `INDArray` and `HList` like ordinary programming language
 * Composing a neural networks into a larger neural network
