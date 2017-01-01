@@ -46,7 +46,7 @@ For example, the type of the neural network that accepts a N-dimensional array a
 val myNeuralNetwork: (INDArray <=> INDArray)##T = ???
 ```
 
-In `A <=> B`, A is the input type, and B is the output type. For the above example, both the input type and the output type are `INDArray`. The `##T` is a syntax to create implicit dependent types, see [implicit-dependent-type](https://github.com/ThoughtWorksInc/implicit-dependent-type) for more information.
+In `A <=> B`, A is the input type, and B is the output type. For the above example, both the input type and the output type are `INDArray`. `##T` is a syntactic sugar to create implicit dependent types. See [implicit-dependent-type](https://github.com/ThoughtWorksInc/implicit-dependent-type) for more information about `##`.
 
 In later sections of this article, you will replace `???` to a valid neural network.
 
