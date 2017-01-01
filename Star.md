@@ -13,7 +13,7 @@ import org.nd4j.linalg.factory.Nd4j
 import org.nd4s.Implicits._
 import shapeless._
 
-object GettingStarted extends App {
+object Star extends App {
 
   implicit val optimizerFactory = new DifferentiableINDArray.OptimizerFactory {
     override def ndArrayOptimizer(weight: DifferentiableINDArray.Layers.Weight) = {
