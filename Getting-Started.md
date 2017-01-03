@@ -23,6 +23,8 @@ libraryDependencies += "com.thoughtworks.deeplearning" %% "differentiableindarra
 addCompilerPlugin("com.thoughtworks.implicit-dependent-type" %% "implicit-dependent-type" % "latest.release")
 
 addCompilerPlugin("org.scalamacros" % "paradise" % "2.1.0" cross CrossVersion.full)
+
+fork := true
 ```
 
 See [Scaladex](https://index.scala-lang.org/thoughtworksinc/deeplearning.scala) for settings for other build tools.
