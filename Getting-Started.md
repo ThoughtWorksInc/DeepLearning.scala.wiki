@@ -4,9 +4,13 @@
 Deep learning could help us to know more about the patterns from certain data. Here is a very simple case to learn the the common difference from Arithmetic progression [AP](https://en.wikipedia.org/wiki/Arithmetic_progression ) with DeepLearning.scala, which might be the first deep learning framework in Scala. 
 
 ##Background
+
+
 **Input**:
  Arithmetic progression as:
 ``` val input: INDArray = Array(Array(0, 1, 2), Array(3, 6, 9), Array(13, 15, 17)).toNDArray``` 
+
+
 **Output**: 
  Common Difference of the certain AP as: 
 ```val expectedOutput: INDArray = Array(Array(1), Array(3), Array(2)).toNDArray```
