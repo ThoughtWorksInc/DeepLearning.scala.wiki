@@ -1,4 +1,24 @@
-## Installing DeepLearning.scala
+#Learning the common difference from Arithmetic progression with DeepLearning.scala
+
+
+Deep learning could help us to know more about the patterns from certain data. Here is a very simple case to learn the the common difference from Arithmetic progression [AP](https://en.wikipedia.org/wiki/Arithmetic_progression ) with DeepLearning.scala, which might be the first deep learning framework in Scala. 
+
+##Background
+**Input**:
+ Arithmetic progression as:
+``` val input: INDArray = Array(Array(0, 1, 2), Array(3, 6, 9), Array(13, 15, 17)).toNDArray``` 
+**Output**: 
+ Common Difference of the certain AP as: 
+```val expectedOutput: INDArray = Array(Array(1), Array(3), Array(2)).toNDArray```
+
+So here we'd like to automatically learn the common difference from the AP, i.e. ```{1} from {0, 1, 2} ``` 
+in which `2-1 = 1-0 = 1 `
+
+
+##Network Design
+
+
+### Step 1: Installing DeepLearning.scala
 
 DeepLearning.scala is hosted on Maven Central repository.
 If you use [sbt](http://www.scala-sbt.org), add the following settings in your `build.sbt`:
@@ -29,7 +49,7 @@ fork := true
 
 See [Scaladex](https://index.scala-lang.org/thoughtworksinc/deeplearning.scala) for settings for other build tools.
 
-## What is a neural network?
+### Step 2: Design your neural network
 
 DeepLearning.scala is a language for creating complex neural networks.
 In the following sections, you will learn:
@@ -38,8 +58,7 @@ In the following sections, you will learn:
  * Creating a neural network
  * Training a neural network
 
-### The type of a neural network
-
+#### 2.1 Define Input/Output Type 
 Like a `scala.Function`, a neural network has its own input types and output types.
 
 For example, the type of the neural network that accepts a N-dimensional array and returns another N-dimensional array is `(INDArray <=> INDArray)##T`.
@@ -54,17 +73,17 @@ In `A <=> B`, A is the input type, and B is the output type. For the above examp
 
 In later sections of this article, you will replace `???` to a valid neural network.
 
-### Using a neural network as a predictor
+#### 2.2 Using a neural network as a predictor
 
 Like a normal `scala.Function`, you can pass the input data to the neural network, and it will return some results.
 You can use the `predict` method to invoke a neural network.
 
 ``` scala
-val input: INDArray = Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray
+val input: INDArray = Array(Array(0, 1, 2), Array(3, 6, 9), Array(13, 15, 17)).toNDArray
 val predictionResult: INDArray = myNeuralNetwork.predict(input)
 ```
 
-### Creating a neural network
+#### 2.3 Creating a neural network
 
 Like a normal Scala function definition, a neural network definition consists of a type definition for its parameter, a type definition for its return value, and a body that contains mathematical formulas, functions calls and control flows.
 
@@ -76,7 +95,8 @@ def createMyNeuralNetwork(implicit input: From[INDArray]##T): To[INDArray]##T = 
 }
 ```
 
-#### Weight
+### Step 3: Train your Neuro Network
+#### 3.1  Weight Intialization 
 
 A neural network is trainable.
 It means that some variables in the neural network will be changed automatically according to some goals. Those variables are called `weight`.
@@ -90,7 +110,7 @@ implicit def optimizer: Optimizer = new LearningRate {
 }
 ```
 
-#### `From` and `To` placeholders
+#### 3.2 `From` and `To` placeholders
 
 When you create a neural network, you did not actually evaluate it.
 Instead, you create only its structure.
@@ -106,18 +126,18 @@ and `To` is the placeholder type for return values and other local variables.
 val myNeuralNetwork: (INDArray <=> INDArray)##T = createMyNeuralNetwork
 ```
 
-### Training a neural network
+#### 3.3 Start training
 
 You have learnt that weight will be changed automatically according to some goals.
 
 In DeepLearning.scala, when training a neural network, the goal is always minimizing the absolute of the return value.
 
-For example, if you repeatedly call `myNeuralNetwork.train(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)`,
+For example, if you repeatedly call `myNeuralNetwork.train(Array(Array(0, 1, 2), Array(3, 6, 9), Array(13, 15, 17)).toNDArray)`,
 the neural network will try to minimize `input dot weight`.
 Soon `weight` will become an array of zeros in order to make `input dot weight` zeros,
-and `myNeuralNetwork.predict(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)` will return `Array(Array(0), Array(0)).toNDArray`.
+and `myNeuralNetwork.predict(Array(Array(0, 1, 2), Array(3, 6, 9), Array(13, 15, 17)).toNDArray)` will return `Array(Array(0), Array(0), Array(0)).toNDArray`.
 
-What if you expect `myNeuralNetwork.predict(Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray)` to return `Array(Array(1), Array(0)).toNDArray`?
+What if you expect `myNeuralNetwork.predict(Array(Array(0, 1, 2), Array(3, 6, 9), Array(13, 15, 17)).toNDArray)` to return `Array(Array(1), Array(3), Array(2)).toNDArray`?
 
 You can create another neural network that evaluates how far between `myNeuralNetwork`'s result and the expected result. The new neural network is usually called **loss function**.
 
@@ -137,8 +157,8 @@ The first array is the input data used to train the neural network, and the seco
 
 
 ``` scala
-val input: INDArray = Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray
-val expectedOutput: INDArray = Array(Array(1), Array(0)).toNDArray
+val input: INDArray = Array(Array(0, 1, 2), Array(3, 6, 9), Array(13, 15, 17)).toNDArray
+val expectedOutput: INDArray = Array(Array(1), Array(3), Array(2)).toNDArray
 
 for (i <- 0 until 2000) {
   lossFunction.train(input :: expectedOutput :: HNil)
@@ -151,7 +171,7 @@ println(s"loss: ${ lossFunction.predict(input :: expectedOutput :: HNil) }")
 println(s"result: ${ myNeuralNetwork.predict(input) }")
 ```
 
-## Conclusion
+## Summary
 
 In this article, you have learnt:
 * Creating neural networks dealing with complex data structures like `Double`, `INDArray` and `HList` like ordinary programming language
@@ -195,8 +215,8 @@ object GettingStarted extends App {
     abs(myNeuralNetwork.compose(input) - expectedOutput).sum
   }
 
-  val input: INDArray = Array(Array(0, 1, 2), Array(3, 4, 5)).toNDArray
-  val expectedOutput: INDArray = Array(Array(1), Array(0)).toNDArray
+  val input: INDArray = Array(Array(0, 1, 2), Array(3, 6, 9), Array(13, 15, 17)).toNDArray
+  val expectedOutput: INDArray = Array(Array(1), Array(3), Array(2)).toNDArray
 
   for (i <- 0 until 2000) {
     lossFunction.train(input :: expectedOutput :: HNil)
