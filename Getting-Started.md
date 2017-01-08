@@ -1,7 +1,4 @@
-#Learning the common difference from Arithmetic progression with DeepLearning.scala
-
-
-Deep learning could help us to know more about the patterns from certain data. Here is a very simple case to learn the the common difference from Arithmetic progression [AP](https://en.wikipedia.org/wiki/Arithmetic_progression ) with DeepLearning.scala. 
+Deep learning could help us to know more about the patterns from certain data. Here is a very simple case to learn the the common difference from [Arithmetic progression](https://en.wikipedia.org/wiki/Arithmetic_progression) with DeepLearning.scala. 
 
 ##Background
 
