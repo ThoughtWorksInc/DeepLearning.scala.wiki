@@ -103,7 +103,7 @@ def createMyNeuralNetwork(implicit input: From[INDArray]##T): To[INDArray]##T = 
 
 A neural network is trainable.
 It means that some variables in the neural network can be changed automatically according to some goals. Those variables are called `weight`.
-You can create weight variables via `toWeight` method, given by its initial value.
+You can create weight variables via `toWeight` method, given its initial value.
 
 In order to create a weight, you must create an `Optimizer`, which contains the rule that manages how the weight changes. See [Scaladoc](https://javadoc.io/page/com.thoughtworks.deeplearning/unidoc_2.11/latest/com/thoughtworks/deeplearning/DifferentiableINDArray$$Optimizers$.html) for a list of built-in optimizers.
 
