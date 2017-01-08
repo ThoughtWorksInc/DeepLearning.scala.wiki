@@ -170,7 +170,7 @@ for (i <- 0 until 2000) {
 // The loss should close to zero
 println(s"loss: ${ lossFunction.predict(input :: expectedOutput :: HNil) }")
 
-// The prediction result should close to Array(Array(1), Array(0)).toNDArray
+// The prediction result should close to expectedOutput
 println(s"result: ${ myNeuralNetwork.predict(input) }")
 ```
 
