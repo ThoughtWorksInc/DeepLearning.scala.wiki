@@ -167,10 +167,10 @@ for (i <- 0 until 2000) {
   lossFunction.train(input :: expectedOutput :: HNil)
 }
 
-// The loss should close to zero
+// The loss should be close to zero
 println(s"loss: ${ lossFunction.predict(input :: expectedOutput :: HNil) }")
 
-// The prediction result should close to expectedOutput
+// The prediction result should be close to expectedOutput
 println(s"result: ${ myNeuralNetwork.predict(input) }")
 ```
 
