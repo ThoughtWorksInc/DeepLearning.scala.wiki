@@ -98,8 +98,7 @@ def createMyNeuralNetwork(implicit input: From[INDArray]##T): To[INDArray]##T = 
 }
 ```
 
-### Step 3: Train your Neuro Network
-#### 3.1  Weight Intialization 
+##### 3.1  Weight Intialization 
 
 A neural network is trainable.
 It means that some variables in the neural network can be changed automatically according to some goals. Those variables are called `weight`.
@@ -113,7 +112,7 @@ implicit def optimizer: Optimizer = new LearningRate {
 }
 ```
 
-#### 3.2 `From` and `To` placeholders
+##### 3.2 `From` and `To` placeholders
 
 When you create a neural network, you have not actually evaluated it yet.
 In fact, you only build its structure.
@@ -129,7 +128,7 @@ and `To` is the placeholder type for return values and other local variables.
 val myNeuralNetwork: (INDArray <=> INDArray)##T = createMyNeuralNetwork
 ```
 
-#### 3.3 Start training
+### Step 3: Train your Neuro Network
 
 You have learned that weight will be automatically changed due to some goals.
 
