@@ -155,7 +155,7 @@ def lossFunction(implicit pair: From[INDArray :: INDArray :: HNil]##T): To[Doubl
 
 When the `lossFunction` get trained continuously, its return value will be close to zero, and the result of  `myNeuralNetwork` must be close to the expected result at the same time.
 
-Note the `lossFunction` accepts a [shapeless](https://github.com/milessabin/shapeless)'s `HList` as its parameter.
+Note the `lossFunction` accepts a placehold of `INDArray :: INDArray :: HNil` as its parameter, which is  a [shapeless](https://github.com/milessabin/shapeless)'s `HList` type.
 The `HList` consists of two N-dimensional arrays.
 The first array is the input data used to train the neural network, and the second array is the expected output.
 
