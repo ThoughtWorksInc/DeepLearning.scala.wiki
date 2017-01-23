@@ -39,8 +39,8 @@ fork := true
 ```scala
 object ReadCIFAR10ToNDArray {
 
-  /**
-    * 从CIFAR10文件中读图片和其对应的标签，这个方法直接使用即可，不需要自己编写
+    /**
+    * 从CIFAR10文件中读图片和其对应的标签
     *
     * @param fileName CIFAR10文件名
     * @param count    要读取多少个图片和其标签
@@ -48,24 +48,29 @@ object ReadCIFAR10ToNDArray {
     */
   def readFromResource(fileName: String, count: Int): INDArray :: INDArray :: HNil = {
     val inputStream = getClass.getResourceAsStream(fileName)
-    val bytes = Array.range(0, 3073 * count).map(_.toByte)
-    inputStream.read(bytes)
+    try {
+      val bytes = Array.range(0, 3073 * count).map(_.toByte)
+      inputStream.read(bytes)
 
-    val expect = Nd4j.zeros(count, 1)
-    val input = Nd4j.zeros(count, 3072)
+      val labels: Seq[Double] = for {
+        index <- 0 until count
+      } yield bytes(index * 3073).toDouble
 
-    for (index <- 0 until count) {
-      expect.putScalar(index, 0, bytes(index * 3073).toDouble)
-      for (item <- 1 until 3073) {
-        var pixel = bytes(index * 3073 + item).toDouble
-        if (pixel < 0) {
-          pixel += 256
-        }
-        pixel /= 256
-        input.putScalar(index, item - 1, pixel)
-      }
+      val pixels: Seq[Seq[Double]] =
+        for (index <- 0 until count)
+          yield {
+            for {
+              item <- 1 until 3073
+            } yield normalizePixel(bytes(index * 3073 + item).toDouble)
+          }
+
+      val labelsArray = labels.toNDArray.reshape(count, 1)
+      val pixelsArray = pixels.toNDArray
+
+      pixelsArray :: labelsArray :: HNil
+    } finally {
+      inputStream.close()
     }
-    input :: expect :: HNil
   }
 }
 ```
