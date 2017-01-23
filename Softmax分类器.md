@@ -72,6 +72,20 @@ object ReadCIFAR10ToNDArray {
       inputStream.close()
     }
   }
+
+    /**
+    * 归一化pixel数据
+    *
+    * @param pixel
+    * @return
+    */
+  def normalizePixel(pixel: Double): Double = {
+    (if (pixel < 0) {
+      pixel + 256
+    } else {
+      pixel
+    }) / 256
+  }
 }
 ```
 5.[softmax](https://en.wikipedia.org/wiki/Softmax_function): softmax是[logistic](https://en.wikipedia.org/wiki/Logistic_function) 对多分类的一般化归纳。公式：![](https://www.zhihu.com/equation?tex=f_j%28z%29%3D%5Cfrac%7Be%5E%7Bz_j%7D%7D%7B%5Csum_ke%5E%7Bz_k%7D%7D)
