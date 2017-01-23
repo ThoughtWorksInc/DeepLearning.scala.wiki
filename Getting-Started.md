@@ -164,7 +164,7 @@ The first array is the input data used to train the neural network, and the seco
 val input: INDArray = Array(Array(0, 1, 2), Array(3, 6, 9), Array(13, 15, 17)).toNDArray
 val expectedOutput: INDArray = Array(Array(1), Array(3), Array(2)).toNDArray
 
-0 until 2000 foreach { _ =>
+for (iteration <- 0 until 2000) {
   lossFunction.train(input :: expectedOutput :: HNil)
 }
 
