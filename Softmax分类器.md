@@ -97,7 +97,7 @@ object ReadCIFAR10ToNDArray {
 
 ## 构建神经网络
 
-1.新建一个Scala类SoftmaxLinearClassifier
+1.新建一个Scala类`SoftmaxLinearClassifier`
 
 2.从CIFAR10 database中读取训练数据和测试数据的图片和标签信息
 
